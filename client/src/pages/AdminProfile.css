@@ -1,0 +1,157 @@
+/* LinkedIn-style Profile Layout */
+
+.admin-container {
+    background-color: #f3f2ef;
+    /* LinkedIn bg color */
+    min-height: 100vh;
+    font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Fira Sans", Ubuntu, Oxygen, "Oxygen Sans", Cantarell, "Droid Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Lucida Grande", Helvetica, Arial, sans-serif;
+    color: rgba(0, 0, 0, 0.9);
+}
+
+.admin-nav {
+    background: white;
+    padding: 0 24px;
+    height: 52px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid #ebebeb;
+}
+
+.nav-logo {
+    color: #0a66c2;
+    /* LinkedIn Blue */
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.admin-layout {
+    max-width: 1128px;
+    margin: 24px auto;
+    display: grid;
+    grid-template-columns: 225px 1fr 300px;
+    gap: 24px;
+    padding: 0 24px;
+}
+
+/* For smaller screens, stack them */
+@media (max-width: 992px) {
+    .admin-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Sidebar Card (Left or Profile Summary) */
+.profile-card {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #e0dfdc;
+    position: relative;
+    padding-bottom: 12px;
+    text-align: center;
+}
+
+.card-background {
+    height: 60px;
+    /* Small sidebar version */
+    background: linear-gradient(135deg, #a0b4b7 0%, #dbe7e9 100%);
+}
+
+.profile-pic-wrapper {
+    margin-top: -35px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: center;
+}
+
+.profile-pic {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 2px solid white;
+    background-color: #a0b4b7;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.profile-name {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.profile-headline {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 12px;
+    padding: 0 12px;
+}
+
+.divider {
+    border-top: 1px solid #ebebeb;
+    margin: 12px 0;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    cursor: pointer;
+}
+
+.stat-row:hover {
+    background-color: #f3f3f3;
+}
+
+.stat-value {
+    color: #0a66c2;
+}
+
+/* Main Content Area */
+.main-feed {
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e0dfdc;
+    padding: 16px;
+}
+
+/* Profile Form overrides to look cleaner */
+.profile-form .form-group {
+    margin-bottom: 16px;
+}
+
+.profile-form label {
+    display: block;
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.profile-form input,
+.profile-form textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #666;
+    border-radius: 4px;
+}
+
+.profile-form input:focus,
+.profile-form textarea:focus {
+    outline: 2px solid #0a66c2;
+    border-color: transparent;
+}
+
+/* Open to work badge simulated */
+.badge-frame {
+    display: inline-block;
+    padding: 4px;
+    border-radius: 50%;
+    /* Gradient or image frame logic */
+}
