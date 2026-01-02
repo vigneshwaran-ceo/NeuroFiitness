@@ -51,7 +51,8 @@
 /* ... existing code ... */
 
 .trainer-card {
-    background: var(--card-bg);
+    background: #ffffff;
+    color: #333333;
     /* Use variable */
     border-radius: 15px;
     overflow: hidden;

@@ -123,20 +123,14 @@ button {
 .package-card,
 .profile-section,
 .packages-section,
-.quote-card,
-.trainer-card {
+.quote-card {
   background-color: var(--card-bg);
   backdrop-filter: blur(10px);
   color: var(--text-color);
 }
 
 /* Specific Dark Mode Text Overrides */
-[data-theme='dark'] .trainer-info,
-[data-theme='dark'] .trainer-name,
-[data-theme='dark'] .trainer-role,
-[data-theme='dark'] .trainer-info p {
-  color: #ffffff !important;
-}
+/* Dark Mode Text Overrides removed for trainers */
 
 [data-theme='dark'] .quote-text {
   color: #e0e0e0;

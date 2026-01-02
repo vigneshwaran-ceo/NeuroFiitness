@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import './LandingPage.css';
 import heroBg from '../assets/night_gym_hero.png';
+import lightHeroBg from '../assets/hero_bg.png';
 import trainer1 from '../assets/trainer1.png';
 import trainer2 from '../assets/trainer2.png';
 
@@ -32,7 +33,12 @@ const LandingPage = () => {
                 <Link to="/login" className="btn btn-primary">Login / Create Account</Link>
             </nav>
 
-            <header className="landing-hero" style={{ backgroundImage: `url(${heroBg})` }}>
+            <header
+                className="landing-hero"
+                style={{
+                    backgroundImage: `url(${theme === 'dark' ? heroBg : lightHeroBg})`
+                }}
+            >
                 <div className="hero-content">
                     <h1 className="hero-title">Forge Your Legend</h1>
                     <p className="hero-subtitle">Professional Training by Sasidharan & Vigneshwaran</p>
