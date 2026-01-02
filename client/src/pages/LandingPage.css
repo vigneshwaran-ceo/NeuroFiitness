@@ -48,25 +48,63 @@
     /* Rely on body bg */
 }
 
-/* ... existing code ... */
+.trainers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 40px;
+    max-width: var(--max-width);
+    margin: 0 auto;
+}
 
 .trainer-card {
     background: #ffffff;
     color: #333333;
-    /* Use variable */
     border-radius: 15px;
     overflow: hidden;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
     transition: transform 0.3s ease;
 }
 
-/* ... existing code ... */
+.trainer-card:hover {
+    transform: translateY(-10px);
+}
+
+.trainer-image {
+    height: 400px;
+    width: 100%;
+    object-fit: cover;
+}
+
+.trainer-info {
+    padding: 30px;
+}
+
+.trainer-name {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #1a1a1a;
+}
+
+.trainer-role {
+    color: #ff3e3e;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    display: block;
+}
 
 .quotes-section {
     padding: 100px 20px;
     background-color: var(--background-color);
     /* Use variable */
     text-align: center;
+}
+
+.quote-card {
+    max-width: 800px;
+    margin: 0 auto 50px;
 }
 
 /* ... existing code ... */
