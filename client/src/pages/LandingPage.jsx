@@ -1,15 +1,34 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import './LandingPage.css';
-import heroBg from '../assets/hero_bg.png';
+import heroBg from '../assets/night_gym_hero.png';
 import trainer1 from '../assets/trainer1.png';
 import trainer2 from '../assets/trainer2.png';
 
+import { useTheme } from '../context/ThemeContext';
+
 const LandingPage = () => {
+    const { theme, toggleTheme } = useTheme();
+
     return (
         <div className="landing-page">
             <nav className="navbar">
-                <div className="nav-logo">Neuro Fitness</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                    <div className="nav-logo">Neuro Fitness</div>
+                    <button
+                        onClick={toggleTheme}
+                        style={{
+                            backgroundColor: '#007bff',
+                            color: 'white',
+                            padding: '8px 16px',
+                            borderRadius: '20px',
+                            fontWeight: 'bold',
+                            fontSize: '0.8rem'
+                        }}
+                    >
+                        {theme === 'light' ? 'Dark Mode' : 'Light Mode'}
+                    </button>
+                </div>
                 <Link to="/login" className="btn btn-primary">Login / Create Account</Link>
             </nav>
 

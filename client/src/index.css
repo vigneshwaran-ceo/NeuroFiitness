@@ -1,7 +1,11 @@
 :root {
-  --primary-color: #ff3e3e; /* Energetic Red */
-  --secondary-color: #1a1a1a; /* Dark Contrast */
-  --accent-color: #f5f5f5; /* Light Grey */
+  /* Light Theme (Default) */
+  --primary-color: #ff3e3e;
+  /* Energetic Red */
+  --secondary-color: #1a1a1a;
+  /* Dark Contrast */
+  --accent-color: #f5f5f5;
+  /* Light Grey */
   --text-color: #333333;
   --text-light: #ffffff;
   --background-color: #ffffff;
@@ -10,20 +14,51 @@
   --transition: all 0.3s ease;
   --font-main: 'Inter', system-ui, sans-serif;
   --max-width: 1200px;
+  --card-bg: #ffffff;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+[data-theme='dark'] {
+  /* Dark Theme */
+  --primary-color: #ff3e3e;
+  /* Maintain Brand Red */
+  --secondary-color: #f5f5f5;
+  /* Light Text for Headings */
+  --accent-color: #2a2a2a;
+  /* Darker Accents */
+  --text-color: #e0e0e0;
+  /* Light Text */
+  --text-light: #ffffff;
+  --background-color: #121212;
+  /* Fallback Dark BG */
+  --glass-bg: rgba(0, 0, 0, 0.7);
+  /* Darker Glass */
+  --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --card-bg: rgba(30, 30, 30, 0.8);
 }
 
+/* Global Background Setup */
 body {
   font-family: var(--font-main);
   background-color: var(--background-color);
   color: var(--text-color);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Apply Night Gym Background in Dark Mode */
+[data-theme='dark'] body {
+  background-image: url('./assets/night_gym.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 a {
@@ -81,4 +116,30 @@ button {
   margin-bottom: 3rem;
   color: var(--secondary-color);
   text-transform: uppercase;
+}
+
+/* Card Updates for Dark Mode Compatibility */
+.login-card,
+.package-card,
+.profile-section,
+.packages-section,
+.quote-card,
+.trainer-card {
+  background-color: var(--card-bg);
+  backdrop-filter: blur(10px);
+  color: var(--text-color);
+}
+
+/* Specific Dark Mode Text Overrides */
+[data-theme='dark'] .trainer-info,
+[data-theme='dark'] .trainer-name,
+[data-theme='dark'] .trainer-role,
+[data-theme='dark'] .trainer-info p {
+  color: #ffffff !important;
+}
+
+[data-theme='dark'] .quote-text {
+  color: #e0e0e0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  font-weight: 500;
 }
