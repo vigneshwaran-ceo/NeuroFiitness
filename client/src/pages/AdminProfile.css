@@ -171,6 +171,8 @@
 [data-theme='dark'] .profile-form input:disabled,
 [data-theme='dark'] .profile-form textarea:disabled {
     color: #e0e0e0;
+    background-color: transparent;
+    border: none;
 }
 
 /* Dark Mode Overrides */
