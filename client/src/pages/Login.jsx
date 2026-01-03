@@ -124,9 +124,11 @@ const Login = () => {
 
                 </form>
 
-                <div className="toggle-text">
-                    <Link to="/forgot-password" style={{ color: 'var(--primary-color)', fontSize: '0.9rem', cursor: 'pointer' }}>Forgot Password?</Link>
-                </div>
+                {isLogin && (
+                    <div className="toggle-text">
+                        <Link to="/forgot-password" style={{ color: 'var(--primary-color)', fontSize: '0.9rem', cursor: 'pointer' }}>Forgot Password?</Link>
+                    </div>
+                )}
 
                 {!isAdmin && (
                     <div className="toggle-text">
