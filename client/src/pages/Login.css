@@ -6,11 +6,12 @@
     background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
     padding: 20px;
     position: relative;
-    transition: background 0.3s ease;
+    transition: background 0.3s ease, color 0.3s ease;
 }
 
 [data-theme='dark'] .login-container {
     background: linear-gradient(135deg, #121212 0%, #1e1e1e 100%);
+    color: white;
 }
 
 .login-card {

@@ -49,6 +49,9 @@ const Login = () => {
 
     return (
         <div className="login-container">
+            <div style={{ position: 'absolute', top: '20px', left: '20px', fontSize: '1.5rem', fontWeight: 'bold', color: theme === 'dark' ? 'white' : 'var(--primary-color)' }}>
+                <span style={{ color: theme === 'dark' ? '#64b5f6' : 'var(--primary-color)' }}>NEURO</span> <span style={{ color: theme === 'dark' ? 'white' : '#333' }}>FITNESS</span>
+            </div>
             <div className="theme-toggle-wrapper" style={{ position: 'absolute', top: '20px', right: '20px' }}>
                 <button
                     onClick={toggleTheme}
