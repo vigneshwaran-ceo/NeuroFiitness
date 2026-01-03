@@ -30,18 +30,7 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const googleLogin = async (accessToken) => {
-        try {
-            const { data } = await axios.post('http://localhost:5000/api/users/google', { token: accessToken });
-            localStorage.setItem('token', data.token);
-            localStorage.setItem('userInfo', JSON.stringify(data));
-            axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
-            setUser(data);
-            return { success: true, data };
-        } catch (error) {
-            return { success: false, error: error.response?.data?.message || 'Google Login failed' };
-        }
-    };
+
 
     const register = async (username, email, password) => {
         try {
@@ -64,7 +53,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, login, register, googleLogin, logout, loading }}>
+        <AuthContext.Provider value={{ user, login, register, logout, loading }}>
             {children}
         </AuthContext.Provider>
     );

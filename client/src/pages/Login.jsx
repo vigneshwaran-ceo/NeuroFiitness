@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useGoogleLogin } from '@react-oauth/google';
+
 import './Login.css';
 
 const Login = () => {
@@ -14,21 +14,10 @@ const Login = () => {
     const [isLogin, setIsLogin] = useState(true);
     const [isAdmin, setIsAdmin] = useState(false);
 
-    const { login, register, googleLogin } = useAuth();
+    const { login, register } = useAuth();
     const navigate = useNavigate();
 
-    // Google Login Hook
-    const handleGoogleClick = useGoogleLogin({
-        onSuccess: async (response) => {
-            const result = await googleLogin(response.access_token);
-            if (result.success) {
-                navigate('/dashboard');
-            } else {
-                setError(result.error);
-            }
-        },
-        onError: () => setError('Google Login Failed'),
-    });
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -110,9 +99,7 @@ const Login = () => {
                         {isLogin ? (isAdmin ? 'Admin Login' : 'Login') : 'Create Account'}
                     </button>
 
-                    <button type="button" className="btn google-btn auth-btn" onClick={() => handleGoogleClick()}>
-                        <span role="img" aria-label="google">G</span> Continue with Google
-                    </button>
+
                 </form>
 
                 <div className="toggle-text">
