@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 import './Login.css';
 
@@ -15,6 +16,7 @@ const Login = () => {
     const [isAdmin, setIsAdmin] = useState(false);
 
     const { login, register } = useAuth();
+    const { theme, toggleTheme } = useTheme();
     const navigate = useNavigate();
 
 
@@ -47,6 +49,23 @@ const Login = () => {
 
     return (
         <div className="login-container">
+            <div className="theme-toggle-wrapper" style={{ position: 'absolute', top: '20px', right: '20px' }}>
+                <button
+                    onClick={toggleTheme}
+                    style={{
+                        backgroundColor: theme === 'dark' ? '#333' : '#007bff',
+                        color: 'white',
+                        padding: '8px 16px',
+                        borderRadius: '20px',
+                        fontWeight: 'bold',
+                        fontSize: '0.8rem',
+                        border: 'none',
+                        cursor: 'pointer'
+                    }}
+                >
+                    {theme === 'light' ? 'Dark Mode' : 'Light Mode'}
+                </button>
+            </div>
             <div className="login-card">
                 <h2 className="login-title">
                     {isAdmin ? 'Admin Portal' : (isLogin ? 'Welcome Back' : 'Join the Movement')}

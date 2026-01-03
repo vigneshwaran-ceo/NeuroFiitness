@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import axios from 'axios';
 import './Dashboard.css';
 
 const Dashboard = () => {
     const { user, logout } = useAuth();
+    const { theme, toggleTheme } = useTheme();
     const [activeTab, setActiveTab] = useState('profile');
     const [packages, setPackages] = useState([]);
 
@@ -62,7 +64,24 @@ const Dashboard = () => {
     return (
         <div className="dashboard-container">
             <nav className="dashboard-nav">
-                <div className="nav-logo">Neuro Fitness</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                    <div className="nav-logo">Neuro Fitness</div>
+                    <button
+                        onClick={toggleTheme}
+                        style={{
+                            backgroundColor: theme === 'dark' ? '#333' : '#007bff',
+                            color: 'white',
+                            padding: '6px 12px',
+                            borderRadius: '16px',
+                            fontWeight: 'bold',
+                            fontSize: '0.75rem',
+                            border: 'none',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        {theme === 'light' ? 'Dark' : 'Light'}
+                    </button>
+                </div>
                 <div className="nav-user">
                     <span>Hello, {user?.username}</span>
                     <button onClick={logout} className="btn-logout">Logout</button>

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import './AdminProfile.css'; // LinkedIn style
 
 const AdminDashboard = () => {
     const { user, logout } = useAuth();
+    const { theme, toggleTheme } = useTheme();
     const [activeTab, setActiveTab] = useState('profile');
     const [profile, setProfile] = useState({
         headline: '',
@@ -76,9 +78,26 @@ const AdminDashboard = () => {
     return (
         <div className="admin-container">
             <nav className="admin-nav">
-                <div className="nav-logo">
-                    <span style={{ background: '#de2816', color: 'white', padding: '0 4px', borderRadius: '4px', marginRight: '4px' }}>NF</span>
-                    Neuro Fitness
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                    <div className="nav-logo">
+                        <span style={{ background: '#de2816', color: 'white', padding: '0 4px', borderRadius: '4px', marginRight: '4px' }}>NF</span>
+                        Neuro Fitness
+                    </div>
+                    <button
+                        onClick={toggleTheme}
+                        style={{
+                            backgroundColor: theme === 'dark' ? '#333' : '#0a66c2',
+                            color: 'white',
+                            padding: '6px 12px',
+                            borderRadius: '16px',
+                            fontWeight: 'bold',
+                            fontSize: '0.75rem',
+                            border: 'none',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        {theme === 'light' ? 'Dark' : 'Light'}
+                    </button>
                 </div>
                 <button onClick={logout} className="btn-logout" style={{ border: 'none', background: 'transparent', color: '#666', fontWeight: '600', cursor: 'pointer' }}>
                     Sign Out

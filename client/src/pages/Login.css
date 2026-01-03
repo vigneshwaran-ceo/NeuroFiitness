@@ -5,6 +5,12 @@
     justify-content: center;
     background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
     padding: 20px;
+    position: relative;
+    transition: background 0.3s ease;
+}
+
+[data-theme='dark'] .login-container {
+    background: linear-gradient(135deg, #121212 0%, #1e1e1e 100%);
 }
 
 .login-card {
@@ -15,6 +21,13 @@
     border-radius: 20px;
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
     text-align: center;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+[data-theme='dark'] .login-card {
+    background: #1e1e1e;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    color: #e0e0e0;
 }
 
 .login-title {
@@ -22,9 +35,17 @@
     color: var(--secondary-color);
 }
 
+[data-theme='dark'] .login-title {
+    color: #ffffff;
+}
+
 .login-subtitle {
     color: #666;
     margin-bottom: 30px;
+}
+
+[data-theme='dark'] .login-subtitle {
+    color: #b0b0b0;
 }
 
 .form-group {
@@ -39,6 +60,10 @@
     color: #444;
 }
 
+[data-theme='dark'] .form-group label {
+    color: #ccc;
+}
+
 .form-input {
     width: 100%;
     padding: 12px;
@@ -46,11 +71,24 @@
     border-radius: 8px;
     font-size: 1rem;
     transition: var(--transition);
+    background: white;
+    color: #333;
+}
+
+[data-theme='dark'] .form-input {
+    background: #2c2c2c;
+    border-color: #444;
+    color: white;
 }
 
 .form-input:focus {
     border-color: var(--primary-color);
     outline: none;
+}
+
+[data-theme='dark'] .form-input:focus {
+    border-color: #4a90e2;
+    /* Softer blue for dark mode */
 }
 
 .auth-btn {
@@ -68,16 +106,30 @@
     gap: 10px;
 }
 
+[data-theme='dark'] .google-btn {
+    background: #2c2c2c;
+    color: white;
+    border-color: #444;
+}
+
 .google-btn:hover {
     background: #f9f9f9;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
     transform: none;
 }
 
+[data-theme='dark'] .google-btn:hover {
+    background: #383838;
+}
+
 .toggle-text {
     margin-top: 20px;
     color: #666;
     font-size: 0.9rem;
+}
+
+[data-theme='dark'] .toggle-text {
+    color: #b0b0b0;
 }
 
 .toggle-link {
@@ -87,10 +139,18 @@
     margin-left: 5px;
 }
 
+[data-theme='dark'] .toggle-link {
+    color: #64b5f6;
+}
+
 .admin-toggle {
     margin-top: 10px;
     display: block;
     font-size: 0.8rem;
     color: #888;
     cursor: pointer;
+}
+
+[data-theme='dark'] .admin-toggle {
+    color: #777;
 }
