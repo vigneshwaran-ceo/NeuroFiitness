@@ -9,7 +9,7 @@
 }
 
 .admin-nav {
-    background: white;
+    background: transparent;
     padding: 0 24px;
     height: 52px;
     display: flex;
@@ -18,7 +18,16 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    border-bottom: 1px solid #ebebeb;
+    border-bottom: none;
+}
+
+[data-theme='dark'] .admin-nav {
+    background-color: transparent;
+    border-bottom-color: transparent;
+}
+
+[data-theme='dark'] .nav-logo {
+    color: #e0e0e0;
 }
 
 .nav-logo {
@@ -182,8 +191,8 @@
 }
 
 [data-theme='dark'] .admin-nav {
-    background-color: #1e1e1e;
-    border-bottom-color: #333;
+    background-color: transparent;
+    border-bottom: none;
 }
 
 [data-theme='dark'] .btn-logout {

@@ -3,8 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import './AdminProfile.css'; // LinkedIn style
 
-import lightHeroBg from '../assets/hero_bg.png';
-import heroBg from '../assets/night_gym_hero.png';
+import lightHeroBg from '../assets/admin_hero_light.png';
+import heroBg from '../assets/admin_hero_dark.png';
 
 const AdminDashboard = () => {
     const { user, logout } = useAuth();
