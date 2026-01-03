@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import './AdminProfile.css'; // LinkedIn style
 
@@ -6,13 +6,71 @@ const AdminDashboard = () => {
     const { user, logout } = useAuth();
     const [activeTab, setActiveTab] = useState('profile');
     const [profile, setProfile] = useState({
+        headline: '',
         phone: '',
-        specializations: '',
         bio: ''
     });
+    const [isEditing, setIsEditing] = useState(false);
+
+    useEffect(() => {
+        if (user) {
+            let defaultHeadline = '';
+            let defaultPhone = '';
+            let defaultBio = '';
+
+            // Set defaults based on username if fields are empty
+            if (user.username === 'VIGNESHWARAN.2') {
+                defaultHeadline = 'Nutritional Expert';
+                defaultPhone = '9025732753';
+                defaultBio = 'There is No tomorrow Today is everything';
+            } else if (user.username === 'SASIDHARAN.1' || user.username === 'Sasidharan') { // Handling potential variation
+                defaultHeadline = 'Workout Specialist';
+                defaultPhone = '9025148108';
+                defaultBio = 'The More You Sweat in Peace, The Less You Bleed in War';
+            }
+
+            setProfile({
+                headline: user.headline || defaultHeadline,
+                phone: user.phone || defaultPhone,
+                bio: user.bio || defaultBio
+            });
+        }
+    }, [user]);
 
     const handleProfileChange = (e) => {
         setProfile({ ...profile, [e.target.name]: e.target.value });
+    };
+
+    const handleSave = async (e) => {
+        e.preventDefault();
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch('http://localhost:5000/api/users/profile', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(profile)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                // Update local storage and reload/notify
+                localStorage.setItem('userInfo', JSON.stringify(data));
+                setIsEditing(false);
+                // window.location.reload(); // No need to reload if state updates properly, but to be safe and simple we can keep it or rely on setProfile update?
+                // Actually with backend sync, we might just stay on page.
+                // Let's reload to be consistent with previous logic or just update state?
+                // The 'profile' state is already updated by the user input.
+                // But let's keep the alert.
+                alert('Profile saved successfully!');
+            } else {
+                alert('Failed to save profile: ' + data.message);
+            }
+        } catch (error) {
+            console.error(error);
+            alert('Error saving profile');
+        }
     };
 
     return (
@@ -38,13 +96,11 @@ const AdminDashboard = () => {
                             </div>
                         </div>
                         <div className="profile-name">{user?.username}</div>
-                        <div className="profile-headline">Elite Fitness Trainer at Neuro Fitness</div>
+                        <div className="profile-headline">{profile.headline || 'Fitness Trainer'}</div>
 
                         <div className="divider"></div>
 
-                        <div style={{ fontSize: '12px', textAlign: 'left', padding: '12px', fontWeight: '600', color: '#666' }}>
-                            <span>My Items</span>
-                        </div>
+                        {/* My Items REMOVED */}
                     </div>
                 </div>
 
@@ -53,9 +109,9 @@ const AdminDashboard = () => {
                     <div style={{ borderBottom: '1px solid #ebebeb', paddingBottom: '12px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between' }}>
                         <button
                             style={{ background: activeTab === 'profile' ? '#057642' : 'transparent', color: activeTab === 'profile' ? 'white' : '#666', border: 'none', padding: '8px 16px', borderRadius: '24px', fontWeight: '600', cursor: 'pointer', border: activeTab !== 'profile' ? '1px solid #666' : 'none' }}
-                            onClick={() => setActiveTab('profile')}
+                            onClick={() => { setActiveTab('profile'); setIsEditing(true); }}
                         >
-                            Edit Profile
+                            Edit My Profile
                         </button>
                         <button
                             style={{ background: activeTab === 'packages' ? '#057642' : 'transparent', color: activeTab === 'packages' ? 'white' : '#666', border: 'none', padding: '8px 16px', borderRadius: '24px', fontWeight: '600', cursor: 'pointer', border: activeTab !== 'packages' ? '1px solid #666' : 'none', marginLeft: '8px' }}
@@ -68,29 +124,55 @@ const AdminDashboard = () => {
                     {activeTab === 'profile' && (
                         <div className="profile-section">
                             <h2 style={{ fontSize: '20px', marginBottom: '16px' }}>Edit Intro</h2>
-                            <form className="profile-form">
+                            <form className="profile-form" onSubmit={handleSave}>
                                 <div className="form-group">
                                     <label>Headline</label>
-                                    <input type="text" name="headline" value={profile.specializations} onChange={handleProfileChange} placeholder="Ex: Fitness Trainer | Transformation Specialist" />
+                                    <input
+                                        type="text"
+                                        name="headline"
+                                        value={profile.headline}
+                                        onChange={handleProfileChange}
+                                        placeholder="Ex: Fitness Trainer | Transformation Specialist"
+                                        disabled={!isEditing}
+                                    />
                                 </div>
 
-                                <div className="form-group">
-                                    <label>Current Position</label>
-                                    <input type="text" value="Neuro Fitness" disabled style={{ background: '#f3f2ef' }} />
-                                </div>
+                                {/* Current Position REMOVED */}
 
                                 <div className="form-group">
                                     <label>Contact Info</label>
-                                    <input type="tel" name="phone" value={profile.phone} onChange={handleProfileChange} placeholder="Phone number" />
+                                    <input
+                                        type="tel"
+                                        name="phone"
+                                        value={profile.phone}
+                                        onChange={handleProfileChange}
+                                        placeholder="Phone number"
+                                        disabled={!isEditing}
+                                    />
                                 </div>
 
                                 <div className="form-group">
                                     <label>About</label>
-                                    <textarea name="bio" value={profile.bio} onChange={handleProfileChange} rows="5" placeholder="Share a summary of your expertise..."></textarea>
+                                    <textarea
+                                        name="bio"
+                                        value={profile.bio}
+                                        onChange={handleProfileChange}
+                                        rows="5"
+                                        placeholder="Share a summary of your expertise..."
+                                        disabled={!isEditing}
+                                    ></textarea>
                                 </div>
 
                                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                                    <button type="submit" className="btn btn-primary" style={{ borderRadius: '24px', padding: '8px 24px', fontWeight: '600' }}>Save</button>
+                                    {isEditing && (
+                                        <button
+                                            type="submit"
+                                            className="btn btn-primary"
+                                            style={{ borderRadius: '24px', padding: '8px 24px', fontWeight: '600' }}
+                                        >
+                                            Save
+                                        </button>
+                                    )}
                                 </div>
                             </form>
                         </div>

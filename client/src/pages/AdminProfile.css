@@ -155,3 +155,15 @@
     border-radius: 50%;
     /* Gradient or image frame logic */
 }
+
+/* Disabled Input Styling - Text only look */
+.profile-form input:disabled,
+.profile-form textarea:disabled {
+    border: none;
+    background-color: transparent;
+    color: #333;
+    padding: 0;
+    resize: none;
+    outline: none;
+    font-weight: 500;
+}

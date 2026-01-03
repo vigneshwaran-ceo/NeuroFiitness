@@ -22,11 +22,42 @@ exports.authUser = async (req, res) => {
                 username: user.username,
                 email: user.email,
                 role: user.role,
+                headline: user.headline,
+                phone: user.phone,
+                bio: user.bio,
                 token: generateToken(user.id)
             });
         } else {
             res.status(401).json({ message: 'Invalid email/username or password' });
         }
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+exports.updateProfile = async (req, res) => {
+    const { headline, phone, bio } = req.body;
+    const userId = req.user.id; // Assumes protect middleware adds user to req
+
+    try {
+        await pool.execute(
+            'UPDATE users SET headline = ?, phone = ?, bio = ? WHERE id = ?',
+            [headline, phone, bio, userId]
+        );
+
+        const [rows] = await pool.query('SELECT * FROM users WHERE id = ?', [userId]);
+        const updatedUser = rows[0];
+
+        res.json({
+            _id: updatedUser.id,
+            username: updatedUser.username,
+            email: updatedUser.email,
+            role: updatedUser.role,
+            headline: updatedUser.headline,
+            phone: updatedUser.phone,
+            bio: updatedUser.bio,
+            token: generateToken(updatedUser.id)
+        });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
