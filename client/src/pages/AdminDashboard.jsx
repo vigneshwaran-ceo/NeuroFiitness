@@ -3,6 +3,9 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import './AdminProfile.css'; // LinkedIn style
 
+import lightHeroBg from '../assets/hero_bg.png';
+import heroBg from '../assets/night_gym_hero.png';
+
 const AdminDashboard = () => {
     const { user, logout } = useAuth();
     const { theme, toggleTheme } = useTheme();
@@ -76,7 +79,16 @@ const AdminDashboard = () => {
     };
 
     return (
-        <div className="admin-container">
+        <div
+            className="admin-container"
+            style={{
+                backgroundImage: `url(${theme === 'dark' ? heroBg : lightHeroBg})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+                backgroundAttachment: 'fixed',
+                transition: 'background-image 0.3s ease-in-out'
+            }}
+        >
             <nav className="admin-nav">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
                     <div className="nav-logo">
