@@ -26,7 +26,8 @@ export const AuthProvider = ({ children }) => {
             setUser(data);
             return { success: true, data };
         } catch (error) {
-            return { success: false, error: error.response?.data?.message || 'Login failed' };
+            console.error("Login Result Error:", error);
+            return { success: false, error: error.response?.data?.message || error.message || 'Login failed' };
         }
     };
 

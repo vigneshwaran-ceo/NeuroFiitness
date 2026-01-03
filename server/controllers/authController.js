@@ -10,8 +10,10 @@ exports.authUser = async (req, res) => {
     const { email, password } = req.body; // 'email' field will now carry username or email
 
     try {
+        console.log('Login attempt:', { email, password });
         // Allow login with either email or username
         const [rows] = await pool.query('SELECT * FROM users WHERE email = ? OR username = ?', [email, email]);
+        console.log('User found:', rows[0]);
         const user = rows[0];
 
         if (user && (await bcrypt.compare(password, user.password_hash))) {
