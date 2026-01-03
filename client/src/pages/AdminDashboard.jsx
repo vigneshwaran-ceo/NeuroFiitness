@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useNavigate } from 'react-router-dom';
 import './AdminProfile.css'; // LinkedIn style
 
 import lightHeroBg from '../assets/admin_hero_light.png';
@@ -9,7 +10,16 @@ import heroBg from '../assets/admin_hero_dark.png';
 const AdminDashboard = () => {
     const { user, logout } = useAuth();
     const { theme, toggleTheme } = useTheme();
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('profile');
+
+    // ... existing state ...
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
+
     const [profile, setProfile] = useState({
         headline: '',
         phone: '',
@@ -111,7 +121,7 @@ const AdminDashboard = () => {
                         {theme === 'light' ? 'Dark' : 'Light'}
                     </button>
                 </div>
-                <button onClick={logout} className="btn-logout" style={{ border: 'none', background: 'transparent', color: '#666', fontWeight: '600', cursor: 'pointer' }}>
+                <button onClick={handleLogout} className="btn-logout" style={{ border: 'none', background: 'transparent', color: '#666', fontWeight: '600', cursor: 'pointer' }}>
                     Sign Out
                 </button>
             </nav>

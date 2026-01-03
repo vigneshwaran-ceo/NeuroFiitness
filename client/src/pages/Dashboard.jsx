@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import './Dashboard.css';
 
 const Dashboard = () => {
     const { user, logout } = useAuth();
     const { theme, toggleTheme } = useTheme();
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('profile');
     const [packages, setPackages] = useState([]);
 
@@ -20,6 +22,11 @@ const Dashboard = () => {
         workout_place: 'home',
         experience: ''
     });
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
 
     useEffect(() => {
         if (activeTab === 'packages') {
@@ -84,7 +91,7 @@ const Dashboard = () => {
                 </div>
                 <div className="nav-user">
                     <span>Hello, {user?.username}</span>
-                    <button onClick={logout} className="btn-logout">Logout</button>
+                    <button onClick={handleLogout} className="btn-logout">Logout</button>
                 </div>
             </nav>
 
