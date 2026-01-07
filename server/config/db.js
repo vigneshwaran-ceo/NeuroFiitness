@@ -43,12 +43,12 @@ const initDb = () => {
                     if (row && row.count === 0) {
                         const stmt = db.prepare("INSERT INTO packages (name, duration_months, price, description, type) VALUES (?, ?, ?, ?, ?)");
                         const packages = [
-                            ['Monthly Loss', 1, 1000.00, 'Intensive weight loss program for 1 month.', 'weight_loss'],
-                            ['3 Months Loss', 3, 2500.00, 'Comprehensive weight loss program for 3 months.', 'weight_loss'],
-                            ['Yearly Loss', 12, 9000.00, 'Full year weight loss transformation.', 'weight_loss'],
-                            ['Monthly Gain', 1, 1000.00, 'Muscle building program for 1 month.', 'weight_gain'],
-                            ['3 Months Gain', 3, 2500.00, 'Bulking program for 3 months.', 'weight_gain'],
-                            ['Yearly Gain', 12, 9000.00, 'Full year muscle building transformation.', 'weight_gain']
+                            ['Monthly Loss', 1, 2000.00, 'Intensive weight loss program for 1 month.', 'weight_loss'],
+                            ['3 Months Loss', 3, 6500.00, 'Comprehensive weight loss program for 3 months.', 'weight_loss'],
+                            ['Yearly Loss', 12, 13000.00, 'Full year weight loss transformation.', 'weight_loss'],
+                            ['Monthly Gain', 1, 2000.00, 'Muscle building program for 1 month.', 'weight_gain'],
+                            ['3 Months Gain', 3, 6500.00, 'Bulking program for 3 months.', 'weight_gain'],
+                            ['Yearly Gain', 12, 13000.00, 'Full year muscle building transformation.', 'weight_gain']
                         ];
                         packages.forEach(pkg => stmt.run(pkg));
                         stmt.finalize();
@@ -62,6 +62,7 @@ const initDb = () => {
         db.run(`CREATE TABLE IF NOT EXISTS applications (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER,
+            name TEXT,
             age INTEGER,
             height REAL,
             weight REAL,

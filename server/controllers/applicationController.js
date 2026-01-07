@@ -13,16 +13,16 @@ const transporter = nodemailer.createTransport({
 
 exports.submitApplication = async (req, res) => {
     const userId = req.user.id; // From auth middleware
-    const { phone, age, height, weight, goal, workout_place, experience } = req.body;
+    const { name, phone, age, height, weight, goal, workout_place, experience } = req.body;
 
     // Validate Status Logic if needed, for now default is 'pending'
 
     try {
         // Save to Database
         const result = await pool.execute(
-            `INSERT INTO applications (user_id, age, height, weight, goal, workout_place, exercise_experience, phone_number, status) 
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [userId, age, height, weight, goal, workout_place, experience, phone, 'pending']
+            `INSERT INTO applications (user_id, name, age, height, weight, goal, workout_place, exercise_experience, phone_number, status) 
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [userId, name, age, height, weight, goal, workout_place, experience, phone, 'pending']
         );
 
         // Get User Details for Email (username, email)
@@ -38,11 +38,12 @@ exports.submitApplication = async (req, res) => {
         const mailOptions = {
             from: process.env.EMAIL_USER,
             to: adminEmails.join(','), // Send to both admins
-            subject: `New Application from ${user.username}`,
+            subject: `New Application from ${name || user.username}`,
             text: `
                 New Application Received!
                 
-                User: ${user.username} (${user.email})
+                Name: ${name}
+                User Account: ${user.username} (${user.email})
                 Phone: ${phone}
                 Age: ${age}
                 Height: ${height}

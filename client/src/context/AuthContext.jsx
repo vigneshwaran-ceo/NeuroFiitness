@@ -19,7 +19,7 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (email, password) => {
         try {
-            const { data } = await axios.post('http://localhost:5000/api/users/login', { email, password });
+            const { data } = await axios.post('/api/users/login', { email, password });
             localStorage.setItem('token', data.token);
             localStorage.setItem('userInfo', JSON.stringify(data));
             axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
@@ -27,7 +27,12 @@ export const AuthProvider = ({ children }) => {
             return { success: true, data };
         } catch (error) {
             console.error("Login Result Error:", error);
-            return { success: false, error: error.response?.data?.message || error.message || 'Login failed' };
+            let errorMessage = error.response?.data?.message || error.message || 'Login failed';
+            // Check for 500 which in Vite proxy often means ECONNREFUSED
+            if (!error.response || error.response.status === 500) {
+                errorMessage = "Server error or unreachable. Please ensure the backend is running.";
+            }
+            return { success: false, error: errorMessage };
         }
     };
 
@@ -35,14 +40,19 @@ export const AuthProvider = ({ children }) => {
 
     const register = async (username, email, password) => {
         try {
-            const { data } = await axios.post('http://localhost:5000/api/users/register', { username, email, password });
+            const { data } = await axios.post('/api/users/register', { username, email, password });
             localStorage.setItem('token', data.token);
             localStorage.setItem('userInfo', JSON.stringify(data));
             axios.defaults.headers.common['Authorization'] = `Bearer ${data.token}`;
             setUser(data);
             return { success: true, data };
         } catch (error) {
-            return { success: false, error: error.response?.data?.message || 'Registration failed' };
+            let errorMessage = error.response?.data?.message || 'Registration failed';
+            // Check for 500 which in Vite proxy often means ECONNREFUSED
+            if (!error.response || error.response.status === 500) {
+                errorMessage = "Server error or unreachable. Please ensure the backend is running.";
+            }
+            return { success: false, error: errorMessage };
         }
     };
 

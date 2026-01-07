@@ -1,0 +1,15 @@
+{
+    "name": "neuro-fitness-root",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "install-all": "npm install && cd client && npm install && cd ../server && npm install",
+        "dev": "concurrently \"npm run server\" \"wait-on tcp:5000 && npm run client\"",
+        "client": "cd client && npm run dev",
+        "server": "cd server && npm run dev"
+    },
+    "devDependencies": {
+        "concurrently": "^8.2.2",
+        "wait-on": "^9.0.3"
+    }
+}
