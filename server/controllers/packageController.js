@@ -97,22 +97,33 @@ exports.selectPackage = async (req, res) => {
         });
 
         // 4. Send Email
-        const mailOptions = {
-            from: process.env.EMAIL_USER,
-            to: ['gkvigneshwaran2007@gmail.com', 'thesasidharan2526l@gmail.com'],
-            subject: `New Client Registration - ${user.username}`,
-            text: `A new client has selected a package. Please find the details attached.\n\nClient: ${user.username}\nPackage: ${pkg.name}`,
-            attachments: [
-                {
-                    filename: `${user.username}_details.pdf`,
-                    content: pdfData
-                }
-            ]
-        };
+        // CHECK: If using placeholder password, skip actual sending to avoid crash
+        if (process.env.EMAIL_PASS === 'your_email_password') {
+            console.log('===========================================================');
+            console.log('[DEV MODE] Email sending SKIPPED (Default password detected)');
+            console.log(`To: gkvigneshwaran2007@gmail.com, thesasidharan2526l@gmail.com`);
+            console.log(`Subject: New Client Registration - ${user.username}`);
+            console.log('[DEV MODE] To enable real emails, update EMAIL_PASS in .env');
+            console.log('===========================================================');
+        } else {
+            const receivers = process.env.ADMIN_EMAILS ? process.env.ADMIN_EMAILS.split(',') : ['gkvigneshwaran2007@gmail.com', 'thesasidharan2526l@gmail.com'];
 
-        await transporter.sendMail(mailOptions);
+            const mailOptions = {
+                from: `"NeuroFitness - ${user.username}" <${process.env.EMAIL_USER}>`,
+                to: receivers,
+                subject: `New Client Registration - ${user.username}`,
+                text: `A new client has selected a package. Please find the details attached.\n\nClient: ${user.username}\nPackage: ${pkg.name}`,
+                attachments: [
+                    {
+                        filename: `${user.username}_details.pdf`,
+                        content: pdfData
+                    }
+                ]
+            };
 
-        console.log(`[EMAIL SENT] Details for ${user.username} sent to trainers.`);
+            await transporter.sendMail(mailOptions);
+            console.log(`[EMAIL SENT] Details for ${user.username} sent to trainers: ${receivers.join(', ')}`);
+        }
 
         res.json({ success: true, message: 'Package details sent to trainers successfully.' });
 
