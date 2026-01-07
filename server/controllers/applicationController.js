@@ -57,6 +57,8 @@ exports.submitApplication = async (req, res) => {
         };
 
         // Send Email
+        /* 
+           DISABLED AS PER USER REQUEST (Only Package Selection Email is needed)
         try {
             // await transporter.sendMail(mailOptions);
             // Logging for verification as per user request to "check"
@@ -71,7 +73,8 @@ exports.submitApplication = async (req, res) => {
         } catch (emailError) {
             console.error('[EMAIL ERROR] Failed to send email:', emailError.message);
             // We still consider the application saved successfully even if email fails
-        }
+        } 
+        */
 
         res.status(201).json({ message: 'Application submitted successfully' });
 
