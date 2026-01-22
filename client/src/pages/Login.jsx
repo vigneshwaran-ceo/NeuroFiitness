@@ -11,9 +11,7 @@ const Login = () => {
     const [name, setName] = useState('');
     const [error, setError] = useState('');
 
-    // UI State
-    const [isLogin, setIsLogin] = useState(true);
-    const [isAdmin, setIsAdmin] = useState(false);
+
 
     const { login, register } = useAuth();
     const { theme, toggleTheme } = useTheme();
@@ -25,25 +23,15 @@ const Login = () => {
         e.preventDefault();
         setError('');
 
-        if (isLogin) {
-            const result = await login(email, password);
-            if (result.success) {
-                if (result.data.role === 'admin') {
-                    navigate('/admin');
-                } else {
-                    navigate('/dashboard');
-                }
+        const result = await login(email, password);
+        if (result.success) {
+            if (result.data.role === 'admin') {
+                navigate('/admin');
             } else {
-                setError(result.error);
+                setError('Access Denied: Admins only.');
             }
         } else {
-            // Registration logic
-            const result = await register(name, email, password);
-            if (result.success) {
-                navigate('/dashboard');
-            } else {
-                setError(result.error);
-            }
+            setError(result.error);
         }
     };
 
@@ -70,35 +58,18 @@ const Login = () => {
                 </button>
             </div>
             <div className="login-card">
-                <h2 className="login-title">
-                    {isAdmin ? 'Admin Portal' : (isLogin ? 'Welcome Back' : 'Join the Movement')}
-                </h2>
-                <p className="login-subtitle">
-                    {isAdmin ? 'Manage Neuro Fitness' : (isLogin ? 'Login to access your dashboard' : 'Start your fitness journey today')}
-                </p>
+                <h2 className="login-title">Admin Portal</h2>
+                <p className="login-subtitle">Manage Neuro Fitness</p>
 
                 <form onSubmit={handleSubmit}>
                     {error && <div style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
-                    {!isLogin && !isAdmin && (
-                        <div className="form-group">
-                            <label>Full Name</label>
-                            <input
-                                type="text"
-                                className="form-input"
-                                placeholder="Enter your name"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
-                                required
-                            />
-                        </div>
-                    )}
 
                     <div className="form-group">
-                        <label>{isLogin ? 'Username / Email' : 'Email Address'}</label>
+                        <label>Email Address</label>
                         <input
-                            type="text"
+                            type="email"
                             className="form-input"
-                            placeholder={isLogin ? "Enter your username" : "Enter your email"}
+                            placeholder="Enter your email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
@@ -118,36 +89,13 @@ const Login = () => {
                     </div>
 
                     <button type="submit" className="btn btn-primary auth-btn">
-                        {isLogin ? (isAdmin ? 'Admin Login' : 'Login') : 'Create Account'}
+                        Admin Login
                     </button>
-
-
                 </form>
 
-                {isLogin && (
-                    <div className="toggle-text">
-                        <Link to="/forgot-password" style={{ color: 'var(--primary-color)', fontSize: '0.9rem', cursor: 'pointer' }}>Forgot Password?</Link>
-                    </div>
-                )}
-
-                {!isAdmin && (
-                    <div className="toggle-text">
-                        {isLogin ? "Don't have an account?" : "Already have an account?"}
-                        <span className="toggle-link" onClick={() => setIsLogin(!isLogin)}>
-                            {isLogin ? 'Sign Up' : 'Login'}
-                        </span>
-                    </div>
-                )}
-
-                {!isAdmin ? (
-                    <span className="admin-toggle" onClick={() => { setIsAdmin(true); setIsLogin(true); }}>
-                        are you an admin? login here
-                    </span>
-                ) : (
-                    <span className="admin-toggle" onClick={() => setIsAdmin(false)}>
-                        Go back to User Login
-                    </span>
-                )}
+                <div className="toggle-text">
+                    <Link to="/forgot-password" style={{ color: 'var(--primary-color)', fontSize: '0.9rem', cursor: 'pointer' }}>Forgot Password?</Link>
+                </div>
             </div>
         </div>
     );

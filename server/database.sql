@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS applications (
     age INT,
     height DECIMAL(5, 2),
     weight DECIMAL(5, 2),
-    goal ENUM('weight_loss', 'weight_gain'),
+    goal ENUM('weight_loss', 'weight_gain', 'muscle_gain', 'cutting'),
     workout_place ENUM('home', 'gym'),
     exercise_experience TEXT,
     phone_number VARCHAR(20),

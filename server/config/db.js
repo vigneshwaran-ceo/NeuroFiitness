@@ -69,6 +69,8 @@ const initDb = () => {
             goal TEXT,
             workout_place TEXT,
             exercise_experience TEXT,
+            diet_type TEXT,
+            daily_activity TEXT,
             phone_number TEXT,
             photo_url TEXT,
             status TEXT DEFAULT 'pending',

@@ -69,9 +69,13 @@ exports.registerUser = async (req, res) => {
     // Simulating "Admin Signup Disabled" check if needed, but this is a general register
     // Only users can register via this endpoint
     try {
-        const [userExists] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+        const [existingUsers] = await pool.query('SELECT * FROM users WHERE email = ? OR username = ?', [email, username]);
 
-        if (userExists.length > 0) {
+        if (existingUsers.length > 0) {
+            const usernameMatch = existingUsers.find(user => user.username === username);
+            if (usernameMatch) {
+                return res.status(400).json({ message: 'Username already exists' });
+            }
             return res.status(400).json({ message: 'User already exists' });
         }
 

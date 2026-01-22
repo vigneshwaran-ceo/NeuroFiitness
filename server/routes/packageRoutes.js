@@ -4,6 +4,6 @@ const { getPackages, selectPackage } = require('../controllers/packageController
 const { protect } = require('../middleware/authMiddleware');
 
 router.get('/', getPackages);
-router.post('/select', protect, selectPackage);
+router.post('/select', selectPackage);
 
 module.exports = router;

@@ -30,7 +30,7 @@ const LandingPage = () => {
                         {theme === 'light' ? 'Dark Mode' : 'Light Mode'}
                     </button>
                 </div>
-                <Link to="/login" className="btn btn-primary">Login / Create Account</Link>
+                <Link to="/login" className="btn btn-primary">Admin Login</Link>
             </nav>
 
             <header
@@ -42,7 +42,7 @@ const LandingPage = () => {
                 <div className="hero-content">
                     <h1 className="hero-title">Forge Your Legend</h1>
                     <p className="hero-subtitle">Professional Training by Sasidharan & Vigneshwaran</p>
-                    <Link to="/login" className="btn btn-primary">Start Transformation</Link>
+                    <Link to="/dashboard" state={{ view: 'profile' }} className="btn btn-primary">Start Transformation</Link>
                 </div>
             </header>
 
@@ -53,7 +53,7 @@ const LandingPage = () => {
                         <img src={trainer1} alt="Sasidharan" className="trainer-image" />
                         <div className="trainer-info">
                             <h3 className="trainer-name">Sasidharan</h3>
-                            <span className="trainer-role">Bodybuilding Specialist</span>
+                            <span className="trainer-role">ELITE FITNESS COACH</span>
                             <p>
                                 A true champion with a proven track record. Sasidharan secured
                                 <strong> 5th place in the District Level Bodybuilding Competition</strong>.
@@ -67,7 +67,7 @@ const LandingPage = () => {
                         <img src={trainer2} alt="Vigneshwaran" className="trainer-image" />
                         <div className="trainer-info">
                             <h3 className="trainer-name">Vigneshwaran</h3>
-                            <span className="trainer-role">Elite Fitness Coach</span>
+                            <span className="trainer-role">NUTRITION SPECIALIST COACH</span>
                             <p>
                                 Certified fitness professional dedicated to transforming lives.
                                 Vigneshwaran brings scientific training methods and nutritional

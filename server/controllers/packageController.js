@@ -32,19 +32,19 @@ exports.getPackages = async (req, res) => {
 };
 
 exports.selectPackage = async (req, res) => {
-    const { packageId } = req.body;
-    const userId = req.user.id;
+    const { packageId, applicationId } = req.body;
+
+    if (!applicationId) {
+        return res.status(400).json({ message: 'Application ID is required.' });
+    }
 
     try {
-        // 1. Fetch User and Application Details
-        const [userRows] = await pool.query('SELECT * FROM users WHERE id = ?', [userId]);
-        const user = userRows[0];
-
-        const [appRows] = await pool.query('SELECT * FROM applications WHERE user_id = ? ORDER BY created_at DESC LIMIT 1', [userId]);
+        // 1. Fetch Application Details
+        const [appRows] = await pool.query('SELECT * FROM applications WHERE id = ?', [applicationId]);
         const application = appRows[0];
 
         if (!application) {
-            return res.status(404).json({ message: 'User profile/application not found. Please complete profile first.' });
+            return res.status(404).json({ message: 'Application not found. Please complete profile first.' });
         }
 
         // 2. Fetch Package Details
@@ -65,8 +65,8 @@ exports.selectPackage = async (req, res) => {
         doc.moveDown();
 
         doc.fontSize(16).text('Client Details:');
-        doc.fontSize(12).text(`Name: ${user.username}`);
-        doc.text(`Email: ${user.email}`);
+        doc.fontSize(12).text(`Name: ${application.name}`);
+        doc.text(`Email: ${application.email}`);
         doc.text(`Phone: ${application.phone_number}`);
         doc.text(`Age: ${application.age}`);
         doc.text(`Height: ${application.height} cm`);
@@ -102,30 +102,30 @@ exports.selectPackage = async (req, res) => {
             console.log('===========================================================');
             console.log('[DEV MODE] Email sending SKIPPED (Default password detected)');
             console.log(`To: gkvigneshwaran2007@gmail.com, thesasidharan2526l@gmail.com`);
-            console.log(`Subject: New Client Registration - ${user.username}`);
+            console.log(`Subject: New Client Registration - ${application.name}`);
             console.log('[DEV MODE] To enable real emails, update EMAIL_PASS in .env');
             console.log('===========================================================');
         } else {
             const receivers = process.env.ADMIN_EMAILS ? process.env.ADMIN_EMAILS.split(',') : ['gkvigneshwaran2007@gmail.com', 'thesasidharan2526l@gmail.com'];
 
             const mailOptions = {
-                from: `"NeuroFitness - ${user.username}" <${process.env.EMAIL_USER}>`,
+                from: `"NeuroFitness - ${application.name}" <${process.env.EMAIL_USER}>`,
                 to: receivers,
-                subject: `New Client Registration - ${user.username}`,
-                text: `A new client has selected a package. Please find the details attached.\n\nClient: ${user.username}\nPackage: ${pkg.name}`,
+                subject: `New Client Registration - ${application.name}`,
+                text: `A new client has selected a package. Please find the details attached.\n\nClient: ${application.name}\nPackage: ${pkg.name}`,
                 attachments: [
                     {
-                        filename: `${user.username}_details.pdf`,
+                        filename: `${application.name.replace(/\s+/g, '_')}_details.pdf`,
                         content: pdfData
                     }
                 ]
             };
 
             await transporter.sendMail(mailOptions);
-            console.log(`[EMAIL SENT] Details for ${user.username} sent to trainers: ${receivers.join(', ')}`);
+            console.log(`[EMAIL SENT] Details for ${application.name} sent to trainers: ${receivers.join(', ')}`);
         }
 
-        res.json({ success: true, message: 'Package details sent to trainers successfully.' });
+        res.json({ success: true, message: 'Package details sent to trainers successfully.', applicationId });
 
     } catch (error) {
         console.error('Select Package Error:', error);

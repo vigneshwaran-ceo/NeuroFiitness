@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import './Dashboard.css';
 import './LandingPage.css'; // Inherit landing page styles
@@ -16,20 +16,26 @@ const Dashboard = () => {
     const { theme, toggleTheme } = useTheme();
     const navigate = useNavigate();
 
+    const location = useLocation();
     // View State: 'hero', 'profile', 'packages'
-    const [viewState, setViewState] = useState('hero');
+    // Check if we navigated here with a specific view request (e.g., from Landing Page)
+    const [viewState, setViewState] = useState(location.state?.view || 'hero');
     const [packages, setPackages] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [applicationId, setApplicationId] = useState(null);
 
     // Profile State
     const [profile, setProfile] = useState({
         name: '',
+        email: '',
         phone: '',
         age: '',
         height: '',
         weight: '',
-        goal: 'weight_loss',
-        workout_place: 'home',
+        goal: '',
+        daily_activity: '',
+        workout_place: '',
+        diet_type: '',
         experience: ''
     });
 
@@ -47,9 +53,11 @@ const Dashboard = () => {
     const fetchPackages = async () => {
         try {
             const token = localStorage.getItem('token');
-            const { data } = await axios.get(`http://localhost:5000/api/packages?type=${profile.goal}`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
+            let type = profile.goal;
+            if (type === 'muscle_gain') type = 'weight_gain';
+            if (type === 'cutting') type = 'weight_loss';
+
+            const { data } = await axios.get(`http://localhost:5000/api/packages?type=${type}`);
             setPackages(data);
         } catch (error) {
             console.error('Failed to fetch packages', error);
@@ -63,15 +71,22 @@ const Dashboard = () => {
     const handleSaveProfile = async (e) => {
         e.preventDefault();
         try {
-            const token = localStorage.getItem('token');
-            await axios.post('http://localhost:5000/api/applications', {
+            // Guest submission - no token needed
+            const response = await axios.post('http://localhost:5000/api/applications', {
                 ...profile,
                 phone: profile.phone
-            }, {
-                headers: { Authorization: `Bearer ${token}` }
             });
-            // Move to next step
-            setViewState('packages');
+
+            // Save application ID for next step
+            if (response.data.applicationId) {
+                setApplicationId(response.data.applicationId);
+                // Move to next step
+                setViewState('packages');
+            } else {
+                // Fallback if backend doesn't return ID (shouldn't happen with new backend code)
+                console.error("No application ID returned");
+                alert("Something went wrong. Please try again.");
+            }
         } catch (error) {
             console.error('Failed to save profile', error);
             alert('Failed to save profile. Please try again.');
@@ -83,11 +98,10 @@ const Dashboard = () => {
 
         setLoading(true);
         try {
-            const token = localStorage.getItem('token');
+            // Guest selection - no token needed
             await axios.post('http://localhost:5000/api/packages/select', {
-                packageId: pkgId
-            }, {
-                headers: { Authorization: `Bearer ${token}` }
+                packageId: pkgId,
+                applicationId: applicationId
             });
             alert('Package selected successfully! Your details have been sent to the trainers.');
             // Optionally reset or keep at packages
@@ -112,6 +126,30 @@ const Dashboard = () => {
             boxShadow: 'none'
         };
 
+        if (viewState === 'profile' || viewState === 'packages') {
+            return (
+                <nav className="navbar" style={{ ...navStyle, display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 40px' }}>
+                    <div
+                        onClick={() => setViewState('hero')}
+                        style={{
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            color: 'white',
+                            fontWeight: '600',
+                            fontSize: '0.9rem',
+                            letterSpacing: '1px',
+                            textTransform: 'uppercase'
+                        }}
+                    >
+                        <span style={{ fontSize: '1.2rem' }}>&larr;</span> BACK TO HOME
+                    </div>
+                    <div className="nav-logo" style={{ color: 'white', fontSize: '1.5rem', fontWeight: 'bold', marginLeft: 'auto' }}>NEURO FITNESS</div>
+                </nav>
+            );
+        }
+
         return (
             <nav className="navbar" style={navStyle}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
@@ -133,8 +171,14 @@ const Dashboard = () => {
                     </button>
                 </div>
                 <div className="nav-user" style={{ color: 'white', display: 'flex', alignItems: 'center', gap: '15px' }}>
-                    <span style={{ fontWeight: 600 }}>Hello, {user?.username}</span>
-                    <button onClick={handleLogout} className="btn-logout" style={{ background: '#dc3545', color: 'white', border: 'none', padding: '8px 15px', borderRadius: '5px', cursor: 'pointer' }}>Logout</button>
+                    {user ? (
+                        <>
+                            <span style={{ fontWeight: 600 }}>Hello, {user.username}</span>
+                            <button onClick={handleLogout} className="btn-logout" style={{ background: '#dc3545', color: 'white', border: 'none', padding: '8px 15px', borderRadius: '5px', cursor: 'pointer' }}>Logout</button>
+                        </>
+                    ) : (
+                        <span style={{ fontWeight: 600, fontSize: '0.9rem', opacity: 0.8 }}>Start Your Journey</span>
+                    )}
                 </div>
             </nav>
         );
@@ -165,16 +209,22 @@ const Dashboard = () => {
                             <img src={trainer1} alt="Sasidharan" className="trainer-image" />
                             <div className="trainer-info">
                                 <h3 className="trainer-name">Sasidharan</h3>
-                                <span className="trainer-role">Bodybuilding Specialist</span>
-                                <p>5th place in District Level Bodybuilding. Specialist in hypertrophy and contest prep.</p>
+                                <span className="trainer-role">ELITE FITNESS COACH</span>
+                                <p>
+                                    The more you sweat in peace,The less you bleed in war.
+                                </p>
+                                <p style={{ marginTop: '10px' }}><strong>Contact:</strong> 9025148108</p>
                             </div>
                         </div>
                         <div className="trainer-card">
                             <img src={trainer2} alt="Vigneshwaran" className="trainer-image" />
                             <div className="trainer-info">
                                 <h3 className="trainer-name">Vigneshwaran</h3>
-                                <span className="trainer-role">Elite Fitness Coach</span>
-                                <p>Scientific training methods and nutritional expertise to help you reach peak performance.</p>
+                                <span className="trainer-role">NUTRITION SPECIALIST COACH</span>
+                                <p>
+                                    There is No tomorrow.
+                                </p>
+                                <p style={{ marginTop: '10px' }}><strong>Contact:</strong> 9025732753</p>
                             </div>
                         </div>
                     </div>
@@ -214,6 +264,10 @@ const Dashboard = () => {
                                     <label>Name</label>
                                     <input type="text" name="name" value={profile.name} onChange={handleProfileChange} required placeholder="Enter your full name" />
                                 </div>
+                                <div className="form-group" style={{ marginBottom: '15px' }}>
+                                    <label>Email</label>
+                                    <input type="email" name="email" value={profile.email} onChange={handleProfileChange} required placeholder="Enter your email address" />
+                                </div>
                                 <div className="form-row">
                                     <div className="form-group">
                                         <label>Phone Number</label>
@@ -239,22 +293,49 @@ const Dashboard = () => {
                                 <div className="form-group">
                                     <label>Fitness Goal</label>
                                     <select name="goal" value={profile.goal} onChange={handleProfileChange}>
+                                        <option value="" disabled>Select your goal</option>
                                         <option value="weight_loss">Weight Loss</option>
                                         <option value="weight_gain">Weight Gain</option>
+                                        <option value="muscle_gain">Muscle Gain</option>
+                                        <option value="cutting">Cutting</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Physical Activity</label>
+                                    <select name="daily_activity" value={profile.daily_activity} onChange={handleProfileChange} required>
+                                        <option value="" disabled>Select your activity level</option>
+                                        <option value="Less active">Less active</option>
+                                        <option value="Mild active">Mild active</option>
+                                        <option value="More active">More active</option>
                                     </select>
                                 </div>
 
                                 <div className="form-group">
                                     <label>Workout Preference</label>
                                     <div className="radio-group">
-                                        <label><input type="radio" name="workout_place" value="home" checked={profile.workout_place === 'home'} onChange={handleProfileChange} /> Home</label>
-                                        <label><input type="radio" name="workout_place" value="gym" checked={profile.workout_place === 'gym'} onChange={handleProfileChange} /> Gym</label>
+                                        <label><input type="radio" name="workout_place" value="home" checked={profile.workout_place === 'home'} onChange={handleProfileChange} required /> Home</label>
+                                        <label><input type="radio" name="workout_place" value="gym" checked={profile.workout_place === 'gym'} onChange={handleProfileChange} required /> Gym</label>
+                                    </div>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Diet Type</label>
+                                    <div className="radio-group">
+                                        <label><input type="radio" name="diet_type" value="home" checked={profile.diet_type === 'home'} onChange={handleProfileChange} required /> Home</label>
+                                        <label><input type="radio" name="diet_type" value="hostel" checked={profile.diet_type === 'hostel'} onChange={handleProfileChange} required /> Hostel</label>
                                     </div>
                                 </div>
 
                                 <div className="form-group">
                                     <label>Exercise Experience</label>
-                                    <textarea name="experience" value={profile.experience} onChange={handleProfileChange} placeholder="Do you have any prior gym experience? Any injuries?"></textarea>
+                                    <select name="experience" value={profile.experience} onChange={handleProfileChange} required>
+                                        <option value="" disabled>Select your experience level</option>
+                                        <option value="No knowledge">No knowledge</option>
+                                        <option value="Beginner">Beginner</option>
+                                        <option value="Intermediate">Intermediate</option>
+                                        <option value="Pro">Pro</option>
+                                    </select>
                                 </div>
 
                                 <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '20px' }}>Next: Select Package</button>
@@ -290,7 +371,7 @@ const Dashboard = () => {
                         flex: 'none'
                     }}>
                         <h2>Select Your Package</h2>
-                        <p style={{ marginBottom: '15px' }}>Based on your goal: <strong>{profile.goal === 'weight_loss' ? 'Weight Loss' : 'Weight Gain'}</strong></p>
+                        <p style={{ marginBottom: '15px' }}>Based on your goal: <strong>{profile.goal.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</strong></p>
 
                         <div className="packages-grid" style={{ width: '100%', maxWidth: '1200px' }}>
                             {packages.length > 0 ? (

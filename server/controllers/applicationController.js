@@ -12,71 +12,65 @@ const transporter = nodemailer.createTransport({
 });
 
 exports.submitApplication = async (req, res) => {
-    const userId = req.user.id; // From auth middleware
-    const { name, phone, age, height, weight, goal, workout_place, experience } = req.body;
+    // Guest Mode: No userId dependency
+    const { name, email, phone, age, height, weight, goal, workout_place, experience } = req.body;
 
-    // Validate Status Logic if needed, for now default is 'pending'
+    // Basic Validation
+    if (!email || !name || !phone) {
+        return res.status(400).json({ message: 'Name, Email and Phone are required.' });
+    }
 
     try {
-        // Save to Database
+        // Save to Database (Guest Application)
         const result = await pool.execute(
-            `INSERT INTO applications (user_id, name, age, height, weight, goal, workout_place, exercise_experience, phone_number, status) 
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [userId, name, age, height, weight, goal, workout_place, experience, phone, 'pending']
+            `INSERT INTO applications (email, name, age, height, weight, goal, daily_activity, workout_place, exercise_experience, diet_type, phone_number, status) 
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [email, name, age, height, weight, goal, req.body.daily_activity, workout_place, experience, req.body.diet_type, phone, 'pending']
         );
 
-        // Get User Details for Email (username, email)
-        // We already have userId, but let's query to be sure of current email state if needed, 
-        // or just use what we have if auth middleware provides it. 
-        // req.user usually from authMiddleware contains minimal info.
-
-        const [userRows] = await pool.query('SELECT username, email FROM users WHERE id = ?', [userId]);
-        const user = userRows[0];
+        // SQLite returns insertId as result[0].insertId in the wrapper, or we access it differently depending on DB.
+        // The wrapper I saw in db.js returns [{ insertId: this.lastID, affectedRows: this.changes }]
+        const applicationId = result[0].insertId;
 
         // Prepare Email
-        const adminEmails = ['gkvigneshwaran2007@gmail.com', 'thesasidharan2526l@gmail.com'];
+        const adminEmails = process.env.ADMIN_EMAILS ? process.env.ADMIN_EMAILS.split(',') : ['gkvigneshwaran2007@gmail.com', 'thesasidharan2526l@gmail.com'];
         const mailOptions = {
             from: process.env.EMAIL_USER,
             to: adminEmails.join(','), // Send to both admins
-            subject: `New Application from ${name || user.username}`,
+            subject: `New Application from ${name}`,
             text: `
                 New Application Received!
                 
                 Name: ${name}
-                User Account: ${user.username} (${user.email})
+                Email: ${email}
                 Phone: ${phone}
                 Age: ${age}
                 Height: ${height}
                 Weight: ${weight}
                 Goal: ${goal}
+                Daily Activity: ${req.body.daily_activity}
                 Workout Place: ${workout_place}
+                Diet Type: ${req.body.diet_type}
                 Experience: ${experience}
                 
                 Please login to the admin dashboard to review.
             `
         };
 
-        // Send Email
+        // Send Email (Optional/Conditional per previous setup)
         /* 
-           DISABLED AS PER USER REQUEST (Only Package Selection Email is needed)
         try {
-            // await transporter.sendMail(mailOptions);
-            // Logging for verification as per user request to "check"
-            console.log(`[EMAIL ATTEMPT] Sending to: ${adminEmails.join(', ')}`);
-            console.log(`[EMAIL CONTENT] Subject: ${mailOptions.subject}`);
-            console.log(`[EMAIL CONTENT] Body: ${mailOptions.text}`);
-
-            // Actually try to send if env vars are present, but catch error so app doesn't crash
             await transporter.sendMail(mailOptions);
-            console.log('[EMAIL SUCCESS] Email sent successfully.');
-
+            console.log('[EMAIL SUCCESS] Notification sent.');
         } catch (emailError) {
             console.error('[EMAIL ERROR] Failed to send email:', emailError.message);
-            // We still consider the application saved successfully even if email fails
         } 
         */
 
-        res.status(201).json({ message: 'Application submitted successfully' });
+        res.status(201).json({
+            message: 'Application submitted successfully',
+            applicationId: applicationId
+        });
 
     } catch (error) {
         console.error('Application submission error:', error);

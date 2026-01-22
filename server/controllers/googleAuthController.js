@@ -47,11 +47,18 @@ exports.googleAuth = async (req, res) => {
             }
         } else {
             // Register new user
+            let newUsername = name;
+            const [existingUsername] = await pool.query('SELECT * FROM users WHERE username = ?', [newUsername]);
+            if (existingUsername.length > 0) {
+                // If username exists, append a random number
+                newUsername = `${name}${Math.floor(Math.random() * 1000)}`;
+            }
+
             const result = await pool.execute(
                 'INSERT INTO users (username, email, role, google_id) VALUES (?, ?, ?, ?)',
-                [name, email, 'user', sub]
+                [newUsername, email, 'user', sub]
             );
-            user = { id: result[0].insertId, username: name, email, role: 'user' };
+            user = { id: result[0].insertId, username: newUsername, email, role: 'user' };
         }
 
         res.json({
